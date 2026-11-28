@@ -15,10 +15,35 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):  # Fenn speaks UTF-8 JSON
         _s.reconfigure(encoding="utf-8")
     except Exception:
         pass
+import i18n
 import win
 
 app = fenn.Plugin()
 cfg = {"alerta": 40, "avisos": True, **(app.load("config", {}) or {})}
+EN = {
+    "FOCO TOTAL": "TOTAL FOCUS", "Total": "Focus",
+    "CONCENTRADO": "FOCUSED", "Concentrado": "Focused",
+    "DISPERSO": "SCATTERED", "Disperso": "Scattered",
+    "MODO ARDILLA": "SQUIRREL MODE", "Ardilla": "Squirrel",
+    "Cambios de app en 10 min": "App switches in 10 min",
+    "Racha {t}": "Streak {t}",
+    "Llevas {n} cambios de ventana en 10 minutos.": "You've switched windows {n} times in 10 minutes.",
+    "Elige una sola cosa, cierra lo que no necesites y dale 15 minutos.":
+        "Pick one thing, close what you don't need and give it 15 minutes.",
+    "{a} cambios en 10 min · {b} en la última hora": "{a} switches in 10 min · {b} in the last hour",
+    "Ahora: {app} desde hace {t}": "Now: {app} for {t}",
+    "Racha de foco actual: {t}": "Current focus streak: {t}",
+    "CAMBIOS POR MINUTO (ÚLTIMA HORA)": "SWITCHES PER MINUTE (LAST HOUR)",
+    "MEJOR RACHA HOY": "BEST STREAK TODAY",
+    "desde las {h} · {app}": "from {h} · {app}",
+    "CAMBIOS HOY": "SWITCHES TODAY",
+    "en {t} activo": "in {t} active",
+    "DONDE MÁS ESTÁS": "WHERE YOU SPEND TIME",
+    "Avisar a los": "Nudge me at",
+    "{n} cambios": "{n} switches",
+    "Avisos": "Nudges",
+}
+T = i18n.Lang(app, EN)
 OPTS = [25, 40, 60]
 STREAK_MAX = 6          # switches in 5 min still counted as focus
 
@@ -49,13 +74,14 @@ def count(window):
 
 
 def label(n10):
+    """(state, short state for the big ring, colour, score)"""
     if n10 < 10:
-        return "FOCO TOTAL", "green", 1.0
+        return T("FOCO TOTAL"), T("Total"), "green", 1.0
     if n10 < 25:
-        return "CONCENTRADO", "teal", 0.75
+        return T("CONCENTRADO"), T("Concentrado"), "teal", 0.75
     if n10 < cfg["alerta"]:
-        return "DISPERSO", "orange", 0.45
-    return "MODO ARDILLA", "red", 0.15
+        return T("DISPERSO"), T("Disperso"), "orange", 0.45
+    return T("MODO ARDILLA"), T("Ardilla"), "red", 0.15
 
 
 def tracker():
@@ -137,57 +163,63 @@ def draw():
         cur, cur_since = st["app"], st["since"]
         alert = time.time() < st["alert_until"]
         mins = per_minute()
-    name, color, score = label(n10)
+    name, short, color, score = label(n10)
     app.tile(fenn.row([
-        fenn.ring(score, label=str(n10), size=34, color=color, tooltip="Cambios de app en 10 min"),
+        fenn.ring(score, label=str(n10), size=34, color=color, tooltip=T("Cambios de app en 10 min")),
         fenn.column([
             fenn.text(name, bold=True, color=color),
-            fenn.text(f"Racha {mmss(streak)}", size="small", color="dim"),
+            fenn.text(T("Racha {t}", t=mmss(streak)), size="small", color="dim"),
         ], gap=0),
     ], gap=8, align="center"))
 
     kids = []
     if alert:
         kids.append(fenn.card([
-            fenn.text("🐿️  Llevas " + str(n10) + " cambios de ventana en 10 minutos.", bold=True, color="red"),
-            fenn.text("Elige una sola cosa, cierra lo que no necesites y dale 15 minutos.",
+            fenn.text("🐿️  " + T("Llevas {n} cambios de ventana en 10 minutos.", n=n10), bold=True, color="red"),
+            fenn.text(T("Elige una sola cosa, cierra lo que no necesites y dale 15 minutos."),
                       size="small", wrap=True),
         ], padding=10))
     kids.append(fenn.row([
-        fenn.ring(score, label=name.split()[-1].title(), size=84, color=color),
+        fenn.ring(score, label=short, size=84, color=color),
         fenn.column([
             fenn.text(name, size="title", bold=True, color=color),
-            fenn.text(f"{n10} cambios en 10 min · {n60} en la última hora", size="small", color="dim"),
-            fenn.text(f"Ahora: {cur or '—'} desde hace {mmss(time.time() - cur_since)}", size="small"),
-            fenn.text(f"Racha de foco actual: {mmss(streak)}", size="small", color="accent"),
+            fenn.text(T("{a} cambios en 10 min · {b} en la última hora", a=n10, b=n60), size="small", color="dim"),
+            fenn.text(T("Ahora: {app} desde hace {t}", app=cur or '—', t=mmss(time.time() - cur_since)), size="small"),
+            fenn.text(T("Racha de foco actual: {t}", t=mmss(streak)), size="small", color="accent"),
         ], gap=3),
     ], gap=14, align="center"))
-    kids.append(fenn.text("CAMBIOS POR MINUTO (ÚLTIMA HORA)", size="small", color="dim", bold=True))
+    kids.append(fenn.text(T("CAMBIOS POR MINUTO (ÚLTIMA HORA)"), size="small", color="dim", bold=True))
     kids.append(fenn.sparkline(mins, max=max(6, max(mins)), color=color, height=46))
     top = sorted(apps.items(), key=lambda kv: kv[1], reverse=True)[:4]
     best_when = dt.datetime.fromtimestamp(d["mejor_desde"]).strftime("%H:%M") if d["mejor_desde"] else "--"
     kids.append(fenn.grid(3, [
-        fenn.card([fenn.text("MEJOR RACHA HOY", size="small", color="dim"),
+        fenn.card([fenn.text(T("MEJOR RACHA HOY"), size="small", color="dim"),
                    fenn.text(mmss(d["mejor"]), size="title", bold=True),
-                   fenn.text(f"desde las {best_when} · {d['mejor_app'] or '—'}", size="small", color="faint")],
+                   fenn.text(T("desde las {h} · {app}", h=best_when, app=d['mejor_app'] or '—'), size="small", color="faint")],
                   padding=10, gap=2),
-        fenn.card([fenn.text("CAMBIOS HOY", size="small", color="dim"),
+        fenn.card([fenn.text(T("CAMBIOS HOY"), size="small", color="dim"),
                    fenn.text(str(d["cambios"]), size="title", bold=True),
-                   fenn.text(f"en {mmss(d['activo'])} activo", size="small", color="faint")],
+                   fenn.text(T("en {t} activo", t=mmss(d['activo'])), size="small", color="faint")],
                   padding=10, gap=2),
-        fenn.card([fenn.text("DONDE MÁS ESTÁS", size="small", color="dim")] +
+        fenn.card([fenn.text(T("DONDE MÁS ESTÁS"), size="small", color="dim")] +
                   [fenn.text(f"{a} · {mmss(s)}", size="small") for a, s in top[:3]] or
                   [fenn.text("—", size="small")], padding=10, gap=2),
     ], gap=8))
     kids.append(fenn.divider())
     kids.append(fenn.row([
-        fenn.text("Avisar a los", size="small", color="dim"),
-        fenn.chips("alerta", [f"{o} cambios" for o in OPTS],
+        fenn.text(T("Avisar a los"), size="small", color="dim"),
+        fenn.chips("alerta", [T("{n} cambios", n=o) for o in OPTS],
                    OPTS.index(cfg["alerta"]) if cfg["alerta"] in OPTS else 1),
         fenn.spacer(),
-        fenn.toggle("avisos", cfg["avisos"], label="Avisos"),
+        fenn.toggle("avisos", cfg["avisos"], label=T("Avisos")),
     ], align="center", gap=8))
+    kids.append(fenn.row([fenn.spacer(), T.chips()], align="center"))
     app.page(fenn.column(kids, gap=10, scroll=True))
+
+
+@T.on_change
+def _redraw():
+    draw()
 
 
 @app.on("alerta")

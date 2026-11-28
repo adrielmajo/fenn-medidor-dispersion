@@ -1,73 +1,82 @@
-# 🎯 Medidor de dispersión: plugin para Fenn
+# 🎯 Focus Meter: a Fenn plugin
 
-Mide cuántas veces saltas de una app a otra: de «foco total» a «modo ardilla», con tu racha de foco.
+Measures how often you jump from one app to another: from "total focus" to "squirrel mode", with your focus streak.
 
-*Measures how often you switch apps (focus vs. distraction), with focus streaks and gentle nudges.*
+*[Leer en español](README.es.md)*
 
-Plugin para la notch de [Fenn](https://fenn.click) (Windows). Id del plugin: `vd-foco`.
+Plugin for the [Fenn](https://fenn.click) notch (Windows). Plugin id: `vd-foco`.
 
-## Qué hace
+## What it does
 
-No mide **cuánto** tiempo pasas en cada app, sino **cómo** trabajas: cuántas veces cambias de ventana.
+It doesn't measure **how long** you spend in each app, but **how** you work: how often you switch windows.
 
-| Cambios en 10 min | Estado |
+| Switches in 10 min | State |
 |---|---|
-| menos de 10 | 🟢 **FOCO TOTAL** |
-| 10 – 24 | 🔵 **CONCENTRADO** |
-| 25 – límite | 🟠 **DISPERSO** |
-| a partir del límite (40) | 🔴 **MODO ARDILLA** |
+| fewer than 10 | 🟢 **TOTAL FOCUS** |
+| 10 – 24 | 🔵 **FOCUSED** |
+| 25 – limit | 🟠 **SCATTERED** |
+| from the limit (40) | 🔴 **SQUIRREL MODE** |
 
-- **Tile**: un anillo con los cambios de los últimos 10 minutos y tu racha de foco actual.
-- **Página**: estado, cambios por minuto de la última hora, en qué app estás y desde cuándo,
-  **mejor racha del día** (a qué hora y en qué app), cambios de hoy y dónde más tiempo pasas.
-- **Aviso**: si llegas al límite, la notch se abre con un toque amable (como mucho una vez cada 15 min).
+- **Tile**: a ring with the switches of the last 10 minutes and your current focus streak.
+- **Page**: state, switches per minute over the last hour, which app you're in and since when,
+  **best streak of the day** (when and in which app), today's switches and where you spend most time.
+- **Nudge**: if you hit the limit, the notch opens with a gentle nudge (at most once every 15 min).
 
-## Detalles
+## Details
 
-- **Racha de foco**: tiempo seguido con 6 cambios o menos cada 5 minutos. Se corta si te dispersas o te vas más de 5 min.
-- Límite del aviso: 25, 40 o 60 cambios. Los avisos se pueden apagar.
-- No cuenta la barra de tareas, el menú Inicio ni la propia Fenn.
+- **Focus streak**: time in a row with 6 switches or fewer every 5 minutes. It breaks if you get scattered or leave for more than 5 min.
+- Nudge limit: 25, 40 or 60 switches. Nudges can be turned off.
+- The taskbar, the Start menu and Fenn itself don't count.
 
-## Requisitos
+## Language
 
-- Windows 10 u 11 con [Fenn](https://fenn.click) 0.6 o posterior.
-- [Python 3.8+](https://www.python.org/downloads/windows/) disponible como `python` en el PATH.
-- Nada más: solo usa la biblioteca estándar de Python.
+The interface is in **English** and **Spanish**. It follows your Windows display language
+(Spanish if Windows is in Spanish, English otherwise), and you can switch it any time with the
+**English / Español** chips at the bottom of the plugin's page.
 
-## Instalación
+## Requirements
 
-**Desde Fenn (recomendado)**
+- Windows 10 or 11 with [Fenn](https://fenn.click) 0.6 or later.
+- [Python 3.8+](https://www.python.org/downloads/windows/) available as `python` on the PATH.
+- Nothing else: it only uses Python's standard library.
 
-1. En Fenn, abre la sección de **Plugins** y elige instalar desde un enlace de GitHub.
-2. Pega la dirección de este repositorio: `https://github.com/adrielmajo/fenn-medidor-dispersion`.
-3. Acepta el aviso: los plugins se ejecutan con tus permisos, como cualquier programa.
+## Install
 
-**A mano**
+**From Fenn (recommended)**
 
-1. Descarga el ZIP de la última versión (**Releases**) o pulsa **Code → Download ZIP**.
-2. Copia la carpeta en `%APPDATA%\Fenn\plugins\vd-foco` (el nombre de la carpeta tiene que ser `vd-foco`).
-3. Fenn la detecta sola en unos segundos. Si no, reinícialo.
+1. In Fenn, open **Plugins** and choose to install from a GitHub link.
+2. Paste this repository's address: `https://github.com/adrielmajo/fenn-medidor-dispersion`.
+3. Accept the notice: plugins run with your permissions, like any program.
 
-Para desinstalar, borra `%APPDATA%\Fenn\plugins\vd-foco` y sus datos en `%APPDATA%\Fenn\plugin-data\vd-foco`.
+**By hand**
 
-## Archivos
+1. Download the ZIP of the latest version (**Releases**) or click **Code → Download ZIP**.
+2. Copy the folder to `%APPDATA%\Fenn\plugins\vd-foco` (the folder must be named `vd-foco`).
+3. Fenn picks it up within a few seconds. If not, restart Fenn.
 
-| Archivo | Para qué |
+To uninstall, delete `%APPDATA%\Fenn\plugins\vd-foco` and its data in `%APPDATA%\Fenn\plugin-data\vd-foco`.
+
+## Files
+
+| File | What for |
 |---|---|
 | `LICENSE` | GNU GPL v3.0 |
-| `THIRD-PARTY-NOTICES.txt` | Licencia MIT del SDK `fenn.py` |
-| `fenn.py` | SDK de plugins de Fenn para Python (MIT) |
-| `main.py` | El plugin (lógica y vistas de la notch) |
-| `plugin.toml` | Manifiesto que lee Fenn (nombre, icono, comando, tamaño) |
-| `win.py` | Utilidades de Windows con ctypes (ventanas, inactividad, portapapeles, papelera) |
+| `README.es.md` | This document in Spanish |
+| `README.md` | This document |
+| `THIRD-PARTY-NOTICES.txt` | MIT license of the `fenn.py` SDK |
+| `fenn.py` | Fenn's Python plugin SDK (MIT) |
+| `i18n.py` | English / Spanish interface texts |
+| `main.py` | The plugin (logic and notch views) |
+| `plugin.toml` | Manifest Fenn reads (name, icon, command, size) |
+| `win.py` | Windows helpers with ctypes (windows, idle time, clipboard, Recycle Bin) |
 
-## Privacidad
+## Privacy
 
-Solo guarda nombres de apps y contadores, en tu PC. No hay conexiones de red.
+It only stores app names and counters, on your PC. No network connections.
 
-## Licencia
+## License
 
-Código bajo **GNU GPL v3.0** (ver [LICENSE](LICENSE)). El archivo `fenn.py` es el SDK de plugins de Fenn,
-distribuido bajo licencia MIT (ver [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
+Code under **GNU GPL v3.0** (see [LICENSE](LICENSE)). `fenn.py` is Fenn's plugin SDK,
+distributed under the MIT license (see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
 
-Plugin no oficial: no está afiliado a Fenn ni a sus autores.
+Unofficial plugin: not affiliated with Fenn or its authors.
