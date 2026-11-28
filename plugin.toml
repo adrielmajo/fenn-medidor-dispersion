@@ -1,10 +1,10 @@
 # Medidor de dispersión: cuántas veces saltas de app y tu racha de foco.
 id = "vd-foco"
-name = "Medidor de dispersión"
+name = "Focus Meter"
 icon = "target"
 size = "wide"
 run = ["python", "main.py"]
 page_size = [560, 450]
-description = "Cuenta los cambios de ventana por minuto: de 'foco total' a 'modo ardilla'. Muestra tu racha de foco, la mejor del día y avisa si llevas demasiados cambios en 10 minutos."
+description = "Counts how often you jump between apps and shows if you're focused or distracted, with your focus streak."
 author = "Vice Desk"
 version = "1.0.0"
